@@ -227,7 +227,7 @@ input[aria-invalid="true"]{border-color:#d64545}
 
 <script>
 (function(){
-  var TY="thank-you.html",PHONE="919304643724",dlg=document.getElementById("dlg");
+  var SHEET="https://script.google.com/macros/s/AKfycbzqwF8LbH3k8UQIyHriRccvQRVYtAB2C0r03m2CbC4IktqDVpFUFeE4LqM2-xQc0N6NQg/exec",TY="thank-you.html",PHONE="919304643724",dlg=document.getElementById("dlg");
   function openDlg(){var c=dlg.querySelector("[data-card]");c.querySelector(".fv").hidden=false;c.querySelector(".dv").hidden=true;if(dlg.showModal)dlg.showModal();else dlg.setAttribute("open","");setTimeout(function(){dlg.querySelector("input").focus()},50)}
   function closeDlg(){if(dlg.close)dlg.close();else dlg.removeAttribute("open")}
   document.querySelectorAll("[data-open]").forEach(function(b){b.addEventListener("click",openDlg)});
@@ -242,11 +242,15 @@ input[aria-invalid="true"]{border-color:#d64545}
       v=chk(E["email"],/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e),"Enter a valid email address.")&&v;
       v=chk(E["mobile"],/^[6-9]\d{9}$/.test(m),"Enter a valid 10-digit mobile number.")&&v;
       if(!v)return;
-      var msg="Hello, I want a free site visit for invisible grill installation.\nName: "+n+"\nEmail: "+e+"\nMobile: "+m;
-      try{sessionStorage.setItem("uss_lead",JSON.stringify({n:n,e:e,m:m}))}catch(x){}
-      window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg),"_blank");
+      try{sessionStorage.setItem("uss_lead",JSON.stringify({n:n}))}catch(x){}
+      var btn=f.querySelector("button[type=submit]"),lbl=btn.textContent,sent=false;
+      btn.disabled=true;btn.textContent="Submitting...";
+      function go(){if(!sent){sent=true;location.href=TY}}
+      fetch(SHEET,{method:"POST",mode:"no-cors",keepalive:true,body:new URLSearchParams({name:n,email:e,mobile:m})})
+        .then(go)
+        .catch(function(){sent=true;btn.disabled=false;btn.textContent=lbl;alert("Sorry, we could not submit your request. Please call us on 9304643724.")});
+      setTimeout(go,5000);
       f.reset();
-      setTimeout(function(){location.href=TY},400);
     });
   });
   document.querySelectorAll(".ba").forEach(function(b){
